@@ -5,7 +5,7 @@ import {
   GraduationCap, Copy, Check, FileText, ExternalLink, Calendar,
   ArrowRight, ArrowUpRight, ThermometerSnowflake, Wind, Anchor,
   Globe2, ShieldCheck, Flame, Layers, Eye, BookOpen, Radio, Award,
-  Sun, Activity, Wifi, ChevronDown, CheckCircle
+  Sun, Activity, Wifi, ChevronDown, CheckCircle, Zap
 } from 'lucide-react'
 import { HERO_IMAGE, IMG } from '../data/images'
 import { expeditions } from '../data/expeditions'
@@ -17,6 +17,7 @@ import { Container, Section } from '../components/ui/Primitives'
 import { Reveal } from '../lib/reveal'
 import { cn } from '../lib/utils'
 import { useLanguage } from '../context/LanguageContext'
+import { useAuth } from '../context/AuthContext'
 import SEO from '../components/SEO'
 import FAQSection from '../components/FAQSection'
 
@@ -89,6 +90,7 @@ const LIVE_STATIONS: Record<HeroStationId, LiveTelemetry> = {
 
 export default function Home() {
   const { isHindi, trans } = useLanguage()
+  const { loginAsGuest } = useAuth()
   const [heroStation, setHeroStation] = useState<HeroStationId>('bharati')
   const [heroViewMode, setHeroViewMode] = useState<'radar' | 'camera'>('radar')
   const [activeRealm, setActiveRealm] = useState<PolarRealm>('antarctica')
@@ -266,8 +268,18 @@ export default function Home() {
                   </p>
                 </div>
 
-                {/* Action Buttons: Apple/Linear Luxury Buttons */}
+                {/* Action Buttons: 1-Click Jury Demo + Navigation Clusters */}
                 <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                  <Link
+                    to="/analytics"
+                    onClick={() => loginAsGuest()}
+                    className="group px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs sm:text-sm shadow-[0_4px_20px_rgba(245,158,11,0.4)] hover:shadow-[0_6px_28px_rgba(245,158,11,0.6)] hover:scale-[1.02] transition-all duration-200 inline-flex items-center gap-2.5 active:scale-95"
+                  >
+                    <Zap className="w-4 h-4 fill-slate-950 text-slate-950" />
+                    <span>{trans('Try Live Demo (No Login Required)', 'लाइव डेमो चलाएँ (लॉगिन आवश्यक नहीं)')}</span>
+                    <ArrowRight className="w-4 h-4 text-slate-950 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+
                   <a
                     href="#polar-map"
                     className="group px-5 py-3.5 rounded-xl bg-slate-950 hover:bg-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 text-white font-semibold text-xs sm:text-sm shadow-[0_4px_14px_0_rgba(15,23,42,0.18)] hover:shadow-[0_6px_20px_rgba(15,23,42,0.25)] transition-all duration-200 inline-flex items-center gap-2"
@@ -283,14 +295,11 @@ export default function Home() {
                     <Compass className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                     <span>{trans('Expeditions (1st–44th)', 'अभियान (1981–2025)')}</span>
                   </Link>
+                </div>
 
-                  <Link
-                    to="/datasets"
-                    className="px-5 py-3.5 rounded-xl bg-cyan-100/70 dark:bg-cyan-950/60 hover:bg-cyan-200/60 dark:hover:bg-cyan-900/60 text-cyan-950 dark:text-cyan-200 font-semibold text-xs sm:text-sm border border-cyan-300/80 dark:border-cyan-800 transition duration-200 inline-flex items-center gap-2"
-                  >
-                    <Database className="w-4 h-4 text-cyan-800 dark:text-cyan-300" />
-                    <span>{trans('Open Data Portal', 'ओपन डेटासेट')}</span>
-                  </Link>
+                <div className="text-[11px] font-mono text-cyan-800 dark:text-cyan-300 flex items-center gap-2 pt-0.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                  <span>Jury Fast-Track: 4 Pre-Populated Mission Audits Loaded · Test in 5 Seconds</span>
                 </div>
 
                 {/* Micro Stat Badges */}

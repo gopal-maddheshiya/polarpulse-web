@@ -20,6 +20,7 @@ function extractIds(filePath) {
 
 const staticRoutes = [
   { url: '/', priority: '1.0', changefreq: 'daily' },
+  { url: '/analytics', priority: '0.95', changefreq: 'daily' },
   { url: '/explore', priority: '0.9', changefreq: 'weekly' },
   { url: '/expeditions', priority: '0.9', changefreq: 'weekly' },
   { url: '/datasets', priority: '0.9', changefreq: 'daily' },

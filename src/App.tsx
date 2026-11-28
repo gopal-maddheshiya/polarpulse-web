@@ -21,8 +21,10 @@ const Media = lazy(() => import('./pages/Media'))
 const Education = lazy(() => import('./pages/Education'))
 const Communicator = lazy(() => import('./pages/Communicator'))
 const About = lazy(() => import('./pages/About'))
+const AnalyticsConsole = lazy(() => import('./pages/AnalyticsConsole'))
 
 import { TourProvider } from './context/TourContext'
+import { AuthProvider } from './context/AuthContext'
 import TourOverlay from './components/TourOverlay'
 
 function ScrollToTop() {
@@ -59,38 +61,41 @@ export default function App() {
   const location = useLocation()
 
   return (
-    <TourProvider>
-      <div className="min-h-screen flex flex-col bg-[#d6ecf9] dark:bg-[#0b1d2e] text-slate-900 dark:text-slate-100">
-        <ScrollToTop />
-        <Header />
-        <main className="flex-1 flex flex-col">
-          <Suspense fallback={<PolarRouteLoader />}>
-            <div key={location.pathname} className="page-transition-wrap flex-1 flex flex-col">
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/explore" element={<Explore />} />
-                <Route path="/expeditions" element={<Expeditions />} />
-                <Route path="/expeditions/:id" element={<ExpeditionDetail />} />
-                <Route path="/knowledge" element={<Knowledge />} />
-                <Route path="/knowledge/:id" element={<KnowledgeDetail />} />
-                <Route path="/datasets" element={<Datasets />} />
-                <Route path="/datasets/:id" element={<DatasetDetail />} />
-                <Route path="/publications" element={<Publications />} />
-                <Route path="/publications/:id" element={<PublicationDetail />} />
-                <Route path="/media" element={<Media />} />
-                <Route path="/education" element={<Education />} />
-                <Route path="/communicator" element={<Communicator />} />
-                <Route path="/about" element={<About />} />
-                <Route path="*" element={<Home />} />
-              </Routes>
-            </div>
-          </Suspense>
-        </main>
-        <Footer />
-        <SearchModal />
-        <PolarisAI />
-        <TourOverlay />
-      </div>
-    </TourProvider>
+    <AuthProvider>
+      <TourProvider>
+        <div className="min-h-screen flex flex-col bg-[#d6ecf9] dark:bg-[#0b1d2e] text-slate-900 dark:text-slate-100">
+          <ScrollToTop />
+          <Header />
+          <main className="flex-1 flex flex-col">
+            <Suspense fallback={<PolarRouteLoader />}>
+              <div key={location.pathname} className="page-transition-wrap flex-1 flex flex-col">
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/analytics" element={<AnalyticsConsole />} />
+                  <Route path="/explore" element={<Explore />} />
+                  <Route path="/expeditions" element={<Expeditions />} />
+                  <Route path="/expeditions/:id" element={<ExpeditionDetail />} />
+                  <Route path="/knowledge" element={<Knowledge />} />
+                  <Route path="/knowledge/:id" element={<KnowledgeDetail />} />
+                  <Route path="/datasets" element={<Datasets />} />
+                  <Route path="/datasets/:id" element={<DatasetDetail />} />
+                  <Route path="/publications" element={<Publications />} />
+                  <Route path="/publications/:id" element={<PublicationDetail />} />
+                  <Route path="/media" element={<Media />} />
+                  <Route path="/education" element={<Education />} />
+                  <Route path="/communicator" element={<Communicator />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="*" element={<Home />} />
+                </Routes>
+              </div>
+            </Suspense>
+          </main>
+          <Footer />
+          <SearchModal />
+          <PolarisAI />
+          <TourOverlay />
+        </div>
+      </TourProvider>
+    </AuthProvider>
   )
 }

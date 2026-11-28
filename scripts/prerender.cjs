@@ -109,6 +109,12 @@ const routes = [
     image: `${DOMAIN}/og-image.jpg`,
   },
   {
+    path: '/analytics',
+    title: "Polaris Intelligence & Operations Console (SaaS Suite) · POLARIS",
+    description: "Unified SaaS multi-module analytics suite for polar telemetry auditing, fleet logistics, Antarctic treaty compliance, and automated AI science synthesis.",
+    image: `${DOMAIN}/og-image.jpg`,
+  },
+  {
     path: '/about',
     title: "About POLARIS · MoES, NCPOR & SIH 2026 Mission · POLARIS",
     description: "POLARIS is India’s integrated digital gateway to polar expeditions, open scientific datasets, peer publications, media archives, and educational outreach.",

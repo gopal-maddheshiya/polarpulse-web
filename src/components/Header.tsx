@@ -1,10 +1,11 @@
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { Search, Menu, X, ArrowRight, Compass, Database, Globe, Sun, Moon, Play } from 'lucide-react'
+import { Search, Menu, X, ArrowRight, Compass, Database, Globe, Sun, Moon, Play, Zap } from 'lucide-react'
 import { useSearch } from '../context/SearchContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useTheme } from '../context/ThemeContext'
 import { useTour } from '../context/TourContext'
+import { useAuth } from '../context/AuthContext'
 import { cn } from '../lib/utils'
 
 interface NavItem {
@@ -15,6 +16,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/', en: 'Home', hi: 'मुख्य पृष्ठ' },
+  { to: '/analytics', en: 'Analytics', hi: 'एनालिटिक्स' },
   { to: '/explore', en: 'Explore', hi: 'अन्वेषण' },
   { to: '/expeditions', en: 'Expeditions', hi: 'अभियान' },
   { to: '/knowledge', en: 'Knowledge', hi: 'ज्ञान केंद्र' },
@@ -30,6 +32,7 @@ export default function Header() {
   const { isHindi, setLang, toggleLang, trans } = useLanguage()
   const { isDark, toggleTheme } = useTheme()
   const { startTour } = useTour()
+  const { user, loginAsGuest } = useAuth()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
@@ -187,6 +190,17 @@ export default function Header() {
             )}
           </button>
 
+          {/* 1-Click Guest / Jury Demo Instant Access CTA */}
+          <Link
+            to="/analytics"
+            onClick={() => loginAsGuest()}
+            className="group px-3 py-1.5 2xl:py-2 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs shadow-[0_0_16px_rgba(245,158,11,0.35)] hover:shadow-[0_0_24px_rgba(245,158,11,0.6)] hover:scale-[1.03] transition-all whitespace-nowrap inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            title="Try Live Demo (No Login Required) - Instant Jury Access"
+          >
+            <Zap className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
+            <span>{trans('Live Demo', 'लाइव डेमो')}</span>
+          </Link>
+
           {/* 60-Second Automated Demo Tour Launch Pill */}
           <button
             onClick={startTour}
@@ -210,6 +224,17 @@ export default function Header() {
 
         {/* Mobile / Tablet Header Controls (Sleek 56px height, snug-bordered buttons) */}
         <div className="flex xl:hidden items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Mobile Instant Live Demo CTA */}
+          <Link
+            to="/analytics"
+            onClick={() => loginAsGuest()}
+            aria-label="Try Live Demo"
+            title="Try Live Demo (No Login Required)"
+            className="w-8 h-8 flex items-center justify-center rounded-full border border-amber-400 bg-amber-500 text-slate-950 shadow-2xs hover:bg-amber-400 active:scale-95 transition cursor-pointer"
+          >
+            <Zap className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
+          </Link>
+
           {/* Mobile 60s Tour Trigger */}
           <button
             onClick={startTour}

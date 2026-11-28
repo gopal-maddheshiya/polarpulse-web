@@ -152,3 +152,47 @@ BEGIN
     CREATE POLICY "Public Read Knowledge" ON public.knowledge FOR SELECT USING (true);
   END IF;
 END $$;
+
+
+-- ------------------------------------------------------------------------------
+-- 5. USER ANALYSIS HISTORY (SAAS INTELLIGENCE MODULE)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.user_analysis_history (
+  id TEXT PRIMARY KEY,
+  user_id UUID,
+  module_type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  target_station TEXT,
+  author TEXT,
+  score NUMERIC NOT NULL DEFAULT 85,
+  status TEXT NOT NULL DEFAULT 'Verified Run',
+  inputs JSONB DEFAULT '{}'::jsonb,
+  metrics JSONB DEFAULT '[]'::jsonb,
+  findings JSONB DEFAULT '[]'::jsonb,
+  recommendations JSONB DEFAULT '[]'::jsonb,
+  summary TEXT,
+  code_snippet JSONB DEFAULT '{}'::jsonb,
+  is_starred BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.user_analysis_history ENABLE ROW LEVEL SECURITY;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public Read User Analysis History') THEN
+    CREATE POLICY "Public Read User Analysis History" ON public.user_analysis_history FOR SELECT USING (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public Insert User Analysis History') THEN
+    CREATE POLICY "Public Insert User Analysis History" ON public.user_analysis_history FOR INSERT WITH CHECK (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public Update User Analysis History') THEN
+    CREATE POLICY "Public Update User Analysis History" ON public.user_analysis_history FOR UPDATE USING (true);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public Delete User Analysis History') THEN
+    CREATE POLICY "Public Delete User Analysis History" ON public.user_analysis_history FOR DELETE USING (true);
+  END IF;
+END $$;
