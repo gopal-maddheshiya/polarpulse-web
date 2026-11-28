@@ -268,21 +268,21 @@ export default function Home() {
                   </p>
                 </div>
 
-                {/* Action Buttons: 1-Click Jury Demo + Navigation Clusters */}
-                <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                {/* Action Buttons: 1-Click Jury Demo + Navigation Clusters (Polar Cyan/Sky Palette, Clean Mobile Flex) */}
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
                   <Link
                     to="/analytics"
                     onClick={() => loginAsGuest()}
-                    className="group px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs sm:text-sm shadow-[0_4px_20px_rgba(245,158,11,0.4)] hover:shadow-[0_6px_28px_rgba(245,158,11,0.6)] hover:scale-[1.02] transition-all duration-200 inline-flex items-center gap-2.5 active:scale-95"
+                    className="group w-full sm:w-auto justify-center px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-700 hover:from-cyan-500 hover:via-sky-500 hover:to-blue-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_20px_rgba(2,132,199,0.35)] hover:shadow-[0_6px_26px_rgba(2,132,199,0.5)] hover:scale-[1.01] transition-all duration-200 inline-flex items-center gap-2.5 active:scale-95"
                   >
-                    <Zap className="w-4 h-4 fill-slate-950 text-slate-950" />
-                    <span>{trans('Try Live Demo (No Login Required)', 'लाइव डेमो चलाएँ (लॉगिन आवश्यक नहीं)')}</span>
-                    <ArrowRight className="w-4 h-4 text-slate-950 group-hover:translate-x-1 transition-transform" />
+                    <Zap className="w-4 h-4 text-cyan-200 fill-current animate-pulse" />
+                    <span>{trans('⚡ Try Live Demo (Instant Access)', '⚡ लाइव डेमो (तत्काल परीक्षण)')}</span>
+                    <ArrowRight className="w-4 h-4 text-cyan-200 group-hover:translate-x-1 transition-transform" />
                   </Link>
 
                   <a
                     href="#polar-map"
-                    className="group px-5 py-3.5 rounded-xl bg-slate-950 hover:bg-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 text-white font-semibold text-xs sm:text-sm shadow-[0_4px_14px_0_rgba(15,23,42,0.18)] hover:shadow-[0_6px_20px_rgba(15,23,42,0.25)] transition-all duration-200 inline-flex items-center gap-2"
+                    className="group w-full sm:w-auto justify-center px-5 py-3.5 rounded-xl bg-slate-950 hover:bg-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 text-white font-semibold text-xs sm:text-sm shadow-[0_4px_14px_0_rgba(15,23,42,0.18)] hover:shadow-[0_6px_20px_rgba(15,23,42,0.25)] transition-all duration-200 inline-flex items-center gap-2"
                   >
                     <Globe2 className="w-4 h-4 text-cyan-400 dark:text-slate-950 group-hover:rotate-45 transition-transform duration-500" />
                     <span>{trans('Explore 3D Polar Map', '3D ध्रुवीय मानचित्र')}</span>
@@ -290,7 +290,7 @@ export default function Home() {
 
                   <Link
                     to="/expeditions"
-                    className="px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm border border-sky-200/90 dark:border-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:border-sky-300 transition duration-200 inline-flex items-center gap-2"
+                    className="w-full sm:w-auto justify-center px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm border border-sky-200/90 dark:border-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:border-sky-300 transition duration-200 inline-flex items-center gap-2"
                   >
                     <Compass className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                     <span>{trans('Expeditions (1st–44th)', 'अभियान (1981–2025)')}</span>
@@ -299,7 +299,7 @@ export default function Home() {
 
                 <div className="text-[11px] font-mono text-cyan-800 dark:text-cyan-300 flex items-center gap-2 pt-0.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                  <span>Jury Fast-Track: 4 Pre-Populated Mission Audits Loaded · Test in 5 Seconds</span>
+                  <span>{trans('Jury Demo: 4 Pre-Populated Mission Audits Loaded · Test in 5 Seconds', 'जूरी डेमो: 4 वैज्ञानिक मिशन प्री-लोडेड · बिना लॉगिन 5 सेकंड में परीक्षण करें')}</span>
                 </div>
 
                 {/* Micro Stat Badges */}

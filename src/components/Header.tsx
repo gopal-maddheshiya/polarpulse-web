@@ -70,7 +70,7 @@ export default function Header() {
 
         <div className="w-full px-2.5 sm:px-5 lg:px-6 flex items-center justify-between h-14 sm:h-16">
         {/* POLARIS Institutional Brand Crest (Clean & Solid, No Blinking) */}
-        <Link to="/" className="flex items-center gap-2 group shrink-0 mr-1 sm:mr-2 xl:mr-4">
+        <Link to="/" className="flex items-center gap-2 group shrink-0 mr-1 sm:mr-2 xl:mr-2 2xl:mr-4">
           <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 dark:from-slate-850 dark:to-slate-900 text-white grid place-items-center shadow-xs border border-sky-400/50 dark:border-cyan-400/50 group-hover:border-cyan-400 dark:group-hover:border-cyan-300 group-hover:shadow-[0_0_14px_rgba(56,189,248,0.35)] transition-all duration-300">
             <svg
               viewBox="0 0 24 24"
@@ -109,15 +109,15 @@ export default function Header() {
           </div>
         </Link>
 
-        {/* Desktop Institutional Navigation with Modern Capsule Pills */}
-        <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 shrink-0 bg-slate-100/70 dark:bg-slate-900/60 p-1 rounded-full border border-sky-200/60 dark:border-slate-800/80 backdrop-blur-md">
+        {/* Desktop Institutional Navigation with Responsive Capsule Pills */}
+        <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 shrink-0 bg-slate-100/70 dark:bg-slate-900/60 p-0.5 2xl:p-1 rounded-full border border-sky-200/60 dark:border-slate-800/80 backdrop-blur-md">
           {NAV_ITEMS.map(n => (
             <NavLink
               key={n.to}
               to={n.to}
               className={({ isActive }) =>
                 cn(
-                  'text-xs 2xl:text-[13px] font-semibold transition-all duration-200 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full whitespace-nowrap',
+                  'text-[11px] xl:text-[11.5px] 2xl:text-[13px] font-semibold transition-all duration-200 px-1.5 xl:px-2 2xl:px-3 py-1 2xl:py-1.5 rounded-full whitespace-nowrap',
                   isActive
                     ? 'bg-slate-950 text-white dark:bg-sky-500 dark:text-slate-950 shadow-xs font-bold'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/80'
@@ -130,17 +130,17 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Desktop Action & Search Cluster */}
-        <div className="hidden xl:flex items-center gap-1.5 2xl:gap-2.5 shrink-0">
+        {/* Desktop Action & Search Cluster (Trimmed & Responsive to prevent horizontal clipping) */}
+        <div className="hidden xl:flex items-center gap-1 2xl:gap-2 shrink-0">
           {/* Refined Pill Search Bar */}
           <button
             onClick={openSearch}
             type="button"
             aria-label="Search platform"
-            className="flex items-center gap-1.5 rounded-full border border-sky-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 px-2.5 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-sky-50/70 dark:hover:bg-slate-800 hover:border-cyan-400/70 dark:hover:border-slate-700 transition shadow-2xs group"
+            className="flex items-center gap-1.5 rounded-full border border-sky-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 px-2 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-sky-50/70 dark:hover:bg-slate-800 hover:border-cyan-400/70 dark:hover:border-slate-700 transition shadow-2xs group"
           >
-            <Search className="w-4 h-4 text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors" />
-            <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 shadow-2xs">
+            <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors" />
+            <kbd className="hidden 2xl:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 shadow-2xs">
               ⌘K
             </kbd>
           </button>
@@ -151,7 +151,7 @@ export default function Header() {
               onClick={() => setLang('EN')}
               type="button"
               className={cn(
-                'px-2 2xl:px-2.5 py-1 rounded-full transition-all font-sans text-xs',
+                'px-1.5 2xl:px-2 py-0.5 2xl:py-1 rounded-full transition-all font-sans text-[11px] 2xl:text-xs',
                 !isHindi
                   ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white font-bold shadow-xs'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
@@ -164,7 +164,7 @@ export default function Header() {
               onClick={() => setLang('HI')}
               type="button"
               className={cn(
-                'px-2 2xl:px-2.5 py-1 rounded-full transition-all font-sans text-xs',
+                'px-1.5 2xl:px-2 py-0.5 2xl:py-1 rounded-full transition-all font-sans text-[11px] 2xl:text-xs',
                 isHindi
                   ? 'bg-sky-600 text-white font-bold shadow-xs'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
@@ -181,71 +181,41 @@ export default function Header() {
             type="button"
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             title={isDark ? trans("Switch to Glacial Light", "ग्लेशियल लाइट मोड पर जाएँ") : trans("Switch to Polar Night", "ध्रुवीय रात्रि डार्क मोड पर जाएँ")}
-            className="p-1.5 2xl:p-2 rounded-full border border-sky-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-amber-300 hover:bg-sky-50 dark:hover:bg-slate-800 transition-all shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 hover:scale-105"
+            className="p-1.5 rounded-full border border-sky-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-amber-300 hover:bg-sky-50 dark:hover:bg-slate-800 transition-all shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 hover:scale-105"
           >
             {isDark ? (
-              <Sun className="w-4 h-4 text-amber-300 transition-transform duration-300 hover:rotate-45" />
+              <Sun className="w-3.5 h-3.5 text-amber-300 transition-transform duration-300 hover:rotate-45" />
             ) : (
-              <Moon className="w-4 h-4 text-slate-700 transition-transform duration-300 hover:-rotate-12" />
+              <Moon className="w-3.5 h-3.5 text-slate-700 transition-transform duration-300 hover:-rotate-12" />
             )}
           </button>
-
-          {/* 1-Click Guest / Jury Demo Instant Access CTA */}
-          <Link
-            to="/analytics"
-            onClick={() => loginAsGuest()}
-            className="group px-3 py-1.5 2xl:py-2 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs shadow-[0_0_16px_rgba(245,158,11,0.35)] hover:shadow-[0_0_24px_rgba(245,158,11,0.6)] hover:scale-[1.03] transition-all whitespace-nowrap inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-            title="Try Live Demo (No Login Required) - Instant Jury Access"
-          >
-            <Zap className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
-            <span>{trans('Live Demo', 'लाइव डेमो')}</span>
-          </Link>
 
           {/* 60-Second Automated Demo Tour Launch Pill */}
           <button
             onClick={startTour}
             type="button"
-            className="group px-3 py-1.5 2xl:py-2 rounded-full bg-slate-950 dark:bg-sky-500/20 text-cyan-400 dark:text-sky-300 hover:text-white dark:hover:text-white border border-cyan-500/50 dark:border-sky-400/50 hover:border-cyan-400 font-semibold text-xs shadow-[0_0_14px_rgba(6,182,212,0.3)] hover:shadow-[0_0_22px_rgba(6,182,212,0.5)] hover:scale-[1.03] transition-all whitespace-nowrap inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            className="group px-2 2xl:px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-sky-300 border border-sky-200/80 dark:border-slate-700 font-semibold text-[11px] 2xl:text-xs transition-all whitespace-nowrap inline-flex items-center gap-1 active:scale-95 cursor-pointer"
             title={trans('Experience POLARIS in 60 seconds (Automated Demo)', '60 सेकंड का स्वचालित लाइव डेमो')}
           >
-            <Play className="w-3.5 h-3.5 fill-current text-cyan-400 group-hover:scale-110 transition-transform" />
-            <span>{trans('60s Tour', '60s डेमो')}</span>
+            <Play className="w-3 h-3 fill-current text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform" />
+            <span className="hidden 2xl:inline">{trans('60s Tour', '60s डेमो')}</span>
+            <span className="inline 2xl:hidden">{trans('Tour', 'डेमो')}</span>
           </button>
 
-          {/* Luxury Gradient Explore CTA */}
-          <Link
-            to="/datasets"
-            className="group px-3 py-1.5 2xl:py-2 rounded-full bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-600 hover:from-cyan-500 hover:via-sky-500 hover:to-blue-500 text-white font-semibold text-xs shadow-[0_2px_12px_rgba(2,132,199,0.25)] hover:shadow-[0_4px_16px_rgba(2,132,199,0.4)] hover:scale-[1.02] transition-all whitespace-nowrap inline-flex items-center gap-1.5"
-          >
-            <Compass className="w-4 h-4 group-hover:rotate-45 transition-transform duration-300" />
-            <span>{trans('Explore Data', 'डेटा अन्वेषण')}</span>
-          </Link>
-        </div>
-
-        {/* Mobile / Tablet Header Controls (Sleek 56px height, snug-bordered buttons) */}
-        <div className="flex xl:hidden items-center gap-1 sm:gap-1.5 shrink-0">
-          {/* Mobile Instant Live Demo CTA */}
+          {/* 1-Click Guest / Jury Demo Instant Access CTA (Institutional Cyan/Sky Aurora Glow - No Orange) */}
           <Link
             to="/analytics"
             onClick={() => loginAsGuest()}
-            aria-label="Try Live Demo"
-            title="Try Live Demo (No Login Required)"
-            className="w-8 h-8 flex items-center justify-center rounded-full border border-amber-400 bg-amber-500 text-slate-950 shadow-2xs hover:bg-amber-400 active:scale-95 transition cursor-pointer"
+            className="group px-3 py-1 rounded-full bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-600 hover:from-cyan-500 hover:via-sky-500 hover:to-blue-500 text-white font-bold text-[11px] 2xl:text-xs shadow-[0_2px_12px_rgba(6,182,212,0.35)] hover:shadow-[0_4px_16px_rgba(6,182,212,0.5)] hover:scale-[1.02] transition-all whitespace-nowrap inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            title="Try Live Demo (No Login Required) - Instant Jury Access"
           >
-            <Zap className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
+            <Zap className="w-3 h-3 text-cyan-200 fill-current animate-pulse" />
+            <span>{trans('Live Demo', 'लाइव डेमो')}</span>
           </Link>
+        </div>
 
-          {/* Mobile 60s Tour Trigger */}
-          <button
-            onClick={startTour}
-            type="button"
-            aria-label="Start 60-second Demo Tour"
-            title={trans('Start 60-second Demo Tour', '60 सेकंड डेमो टूर')}
-            className="w-8 h-8 flex items-center justify-center rounded-full border border-cyan-400/60 bg-slate-950 text-cyan-400 shadow-2xs hover:border-cyan-400 active:scale-95 transition cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5 fill-current text-cyan-400" />
-          </button>
-
+        {/* Mobile / Tablet Header Controls (Spacious, Uncluttered 3-Element Bar) */}
+        <div className="flex xl:hidden items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Search Button with Snug Border */}
           <button
             onClick={openSearch}
@@ -254,21 +224,6 @@ export default function Header() {
             className="w-8 h-8 flex items-center justify-center rounded-full border border-sky-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 shadow-2xs hover:border-cyan-400/80 active:scale-95 transition"
           >
             <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </button>
-
-          {/* Mobile Theme Toggle with Snug Border */}
-          <button
-            onClick={toggleTheme}
-            type="button"
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            title={isDark ? trans("Switch to Glacial Light", "ग्लेशियल लाइट मोड") : trans("Switch to Polar Night", "ध्रुवीय डार्क मोड")}
-            className="w-8 h-8 flex items-center justify-center rounded-full border border-sky-200/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-amber-300 shadow-2xs hover:border-cyan-400/80 active:scale-95 transition"
-          >
-            {isDark ? (
-              <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300" />
-            ) : (
-              <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-700" />
-            )}
           </button>
 
           {/* Mobile Both EN & हिन्दी Segmented Pill */}
@@ -316,6 +271,32 @@ export default function Header() {
       {open && (
         <div className="pointer-events-auto mt-2 mx-auto w-full max-w-[1560px] rounded-2xl border border-sky-200/90 dark:border-slate-800/90 bg-white/98 dark:bg-slate-950/98 backdrop-blur-2xl shadow-2xl animate-slide-down overflow-hidden">
           <div className="px-4 py-4 space-y-3">
+            {/* Mobile Drawer 1-Click Jury Demo Card */}
+            <Link
+              to="/analytics"
+              onClick={() => { setOpen(false); loginAsGuest(); }}
+              className="w-full py-3 px-3.5 rounded-xl bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-600 text-white font-bold text-xs flex items-center justify-between shadow-md active:scale-95 transition"
+            >
+              <div className="flex items-center gap-2.5">
+                <Zap className="w-4 h-4 text-cyan-200 fill-current animate-pulse" />
+                <div className="text-left leading-tight">
+                  <div className="text-xs font-bold">{trans('⚡ Try Live Demo (Instant Jury Access)', '⚡ लाइव डेमो (तत्काल जूरी परीक्षण)')}</div>
+                  <div className="text-[10px] text-cyan-100 font-normal">No login required · 4 Missions pre-loaded</div>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-cyan-200" />
+            </Link>
+
+            {/* Mobile Drawer 60s Demo Tour Banner */}
+            <button
+              onClick={() => { setOpen(false); startTour(); }}
+              type="button"
+              className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-850 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-sky-300 font-bold text-xs flex items-center justify-center gap-2 border border-sky-200/80 dark:border-slate-700 active:scale-95 transition cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current text-cyan-600 dark:text-cyan-400" />
+              <span>{trans('▶ Start 60-Second Demo Tour', '▶ 60-सेकंड लाइव डेमो शुरू करें')}</span>
+            </button>
+
             <div className="grid grid-cols-2 gap-1 pb-2 border-b border-slate-100 dark:border-slate-850">
               {NAV_ITEMS.map(n => (
                 <NavLink
@@ -336,30 +317,16 @@ export default function Header() {
               ))}
             </div>
 
-            {/* Mobile Drawer 60s Demo Tour Banner */}
-            <button
-              onClick={() => { setOpen(false); startTour(); }}
-              type="button"
-              className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-600 to-blue-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>{trans('▶ Start 60-Second Demo Tour', '▶ 60-सेकंड लाइव डेमो शुरू करें')}</span>
-            </button>
-
-            <div className="pt-1 flex items-center gap-2">
-              <Link
-                to="/datasets"
-                className="btn bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs py-2.5 px-4 rounded-lg flex-1 text-center inline-flex items-center justify-center gap-1.5"
+            <div className="flex items-center justify-between pt-1 text-xs text-slate-600 dark:text-slate-400">
+              <span className="font-medium">{trans('Theme Mode', 'थीम मोड')}</span>
+              <button
+                onClick={toggleTheme}
+                type="button"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
               >
-                <Database className="w-3.5 h-3.5" />
-                {trans('Explore Polar Data', 'ध्रुवीय डेटा अन्वेषण')}
-              </Link>
-              <Link
-                to="/expeditions"
-                className="btn border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs py-2.5 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-850"
-              >
-                <Compass className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-              </Link>
+                {isDark ? <Sun className="w-3.5 h-3.5 text-amber-300" /> : <Moon className="w-3.5 h-3.5 text-slate-700" />}
+                <span>{isDark ? 'Glacial Light' : 'Polar Night'}</span>
+              </button>
             </div>
 
             <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500 text-center pt-1">
