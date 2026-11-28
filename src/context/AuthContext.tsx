@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { resetToDemoRuns } from '../lib/historyService'
+import { getLocalRuns } from '../lib/historyService'
 
 export interface UserProfile {
   id: string
@@ -17,6 +17,7 @@ interface AuthContextType {
   isAuthenticated: boolean
   isGuest: boolean
   loginAsGuest: (customRole?: string) => void
+  loginAsResearcher: (name: string, email: string, organization?: string) => void
   logout: () => void
   switchPersona: (persona: 'scientist' | 'logistics' | 'treaty' | 'student') => void
 }
@@ -24,10 +25,10 @@ interface AuthContextType {
 const AUTH_STORAGE_KEY = 'polaris_auth_session_v1'
 
 const DEFAULT_GUEST_USER: UserProfile = {
-  id: 'guest-jury-rajesh-sharma',
+  id: 'guest-investigator-rajesh-sharma',
   name: 'Dr. Rajesh Sharma',
   email: 'rajesh.sharma@ncpor.gov.in',
-  role: 'Lead Cryosphere Investigator (SIH Jury Demo)',
+  role: 'Lead Cryosphere Investigator (Demo Guest)',
   organization: 'National Centre for Polar and Ocean Research (NCPOR), MoES',
   isGuest: true,
   specialization: 'Glaciology & Antarctic Atmospheric Physics',
@@ -95,7 +96,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       role: customRole || DEFAULT_GUEST_USER.role,
     }
     setUser(guestProfile)
-    resetToDemoRuns()
+    // Ensure initial sample runs exist without wiping user-saved runs
+    getLocalRuns()
+  }
+
+  const loginAsResearcher = (name: string, email: string, organization = 'NCPOR / Polar Research Partner') => {
+    setUser({
+      id: `researcher-${Date.now()}`,
+      name: name.trim() || 'Polar Researcher',
+      email: email.trim() || 'researcher@ncpor.gov.in',
+      role: 'Verified Polar Researcher',
+      organization,
+      isGuest: false,
+      specialization: 'Polar Science & Telemetry Analytics',
+    })
+    getLocalRuns()
   }
 
   const logout = () => {
@@ -108,7 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(prev => ({
       ...(prev || DEFAULT_GUEST_USER),
       ...persona,
-      isGuest: true,
+      isGuest: prev?.isGuest ?? true,
     } as UserProfile))
   }
 
@@ -119,6 +134,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!user,
         isGuest: !!user?.isGuest,
         loginAsGuest,
+        loginAsResearcher,
         logout,
         switchPersona,
       }}

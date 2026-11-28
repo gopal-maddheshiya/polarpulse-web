@@ -142,12 +142,6 @@ export function exportRunToCSV(run: AnalysisRun) {
  * Triggers a clean, high-contrast, official print/PDF preview dialog.
  */
 export function exportRunToPrintablePDF(run: AnalysisRun) {
-  const printWindow = window.open('', '_blank', 'width=960,height=1000')
-  if (!printWindow) {
-    alert('Please allow popups to open the Printable Report.')
-    return
-  }
-
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -366,9 +360,34 @@ export function exportRunToPrintablePDF(run: AnalysisRun) {
 </body>
 </html>`
 
-  printWindow.document.open()
-  printWindow.document.write(html)
-  printWindow.document.close()
+  const printWindow = window.open('', '_blank', 'width=960,height=1000')
+  if (printWindow) {
+    printWindow.document.open()
+    printWindow.document.write(html)
+    printWindow.document.close()
+    return
+  }
+
+  // Fallback for strict popup blockers: print via hidden iframe
+  const iframe = document.createElement('iframe')
+  iframe.style.position = 'fixed'
+  iframe.style.right = '0'
+  iframe.style.bottom = '0'
+  iframe.style.width = '0'
+  iframe.style.height = '0'
+  iframe.style.border = '0'
+  document.body.appendChild(iframe)
+  const doc = iframe.contentWindow?.document
+  if (doc) {
+    doc.open()
+    doc.write(html)
+    doc.close()
+    setTimeout(() => {
+      iframe.contentWindow?.focus()
+      iframe.contentWindow?.print()
+      setTimeout(() => document.body.removeChild(iframe), 2000)
+    }, 500)
+  }
 }
 
 /**

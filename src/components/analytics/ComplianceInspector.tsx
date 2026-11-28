@@ -76,7 +76,7 @@ export default function ComplianceInspector({
     },
     metrics: [
       {
-        key: 'compliance_index',
+        key: 'eia_compliance_score',
         label: 'Madrid Protocol Compliance Score',
         value: computedScore,
         unit: '/100',
@@ -85,23 +85,23 @@ export default function ComplianceInspector({
         changePercent: computedScore - 85,
       },
       {
-        key: 'greywater',
-        label: 'Greywater Purification Rate',
+        key: 'greywater_bod_reduction',
+        label: 'Greywater BOD Reduction',
         value: greywaterEfficiency,
         unit: '%',
         baseline: 95.0,
         status: greywaterEfficiency >= 95 ? 'optimal' : 'warning',
       },
       {
-        key: 'waste_retrograde',
-        label: 'Solid Waste Retrograde Rate',
+        key: 'waste_retrograde_rate',
+        label: 'Zero-Waste Landfill Retrograde',
         value: wasteRetrograde,
-        unit: '% retrograded',
+        unit: '% Retrograde',
         baseline: 100,
         status: wasteRetrograde === 100 ? 'optimal' : 'critical',
       },
       {
-        key: 'wildlife_buffer',
+        key: 'wildlife_buffer_meters',
         label: 'Faunal Approach Buffer',
         value: wildlifeBufferMeters,
         unit: 'meters',
@@ -194,7 +194,7 @@ export default function ComplianceInspector({
 
         {/* Presets */}
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Jury Presets:</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Compliance Presets:</span>
           <button
             onClick={() => applyPreset('perfect')}
             className="px-2.5 py-1 text-xs rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors font-medium"

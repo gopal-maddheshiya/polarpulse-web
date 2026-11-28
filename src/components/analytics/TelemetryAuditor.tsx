@@ -79,7 +79,7 @@ export default function TelemetryAuditor({
     title: `${stationMeta[station].name} Telemetry & Environmental Stress Audit`,
     stationOrRegion: stationMeta[station].region,
     createdAt: new Date().toISOString(),
-    author: 'Dr. Rajesh Sharma (Lead Cryosphere Investigator · SIH Jury Guest)',
+    author: 'Dr. Rajesh Sharma (Lead Cryosphere Investigator · NCPOR)',
     score: computedScore,
     scoreLabel,
     scoreStatus,
@@ -93,7 +93,7 @@ export default function TelemetryAuditor({
     },
     metrics: [
       {
-        key: 'ebc',
+        key: 'ebc_concentration',
         label: 'Equivalent Black Carbon (EBC)',
         value: ebc,
         unit: 'ng/m³',
@@ -102,8 +102,8 @@ export default function TelemetryAuditor({
         changePercent: Math.round(((ebc - ebcBaseline) / ebcBaseline) * 100),
       },
       {
-        key: 'wind',
-        label: 'Surface Wind Speed',
+        key: 'katabatic_velocity',
+        label: 'Katabatic Wind Velocity',
         value: windSpeed,
         unit: 'kts',
         baseline: windBaseline,
@@ -111,8 +111,8 @@ export default function TelemetryAuditor({
         changePercent: Math.round(((windSpeed - windBaseline) / windBaseline) * 100),
       },
       {
-        key: 'ozone',
-        label: 'Total Column Ozone',
+        key: 'surface_ozone',
+        label: 'Tropospheric Surface Ozone',
         value: ozone,
         unit: 'DU',
         baseline: ozoneBaseline,
@@ -120,7 +120,7 @@ export default function TelemetryAuditor({
         changePercent: Math.round(((ozone - ozoneBaseline) / ozoneBaseline) * 100),
       },
       {
-        key: 'albedo',
+        key: 'albedo_decay',
         label: 'Snow Albedo Reduction Rate',
         value: albedoDecay,
         unit: 'index/wk',
@@ -249,7 +249,7 @@ else:
 
         {/* Quick Scenario Presets */}
         <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Jury Presets:</span>
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Scenario Presets:</span>
           <button
             onClick={() => applyPreset('normal')}
             className="px-2.5 py-1 text-xs rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors font-medium"

@@ -202,12 +202,12 @@ export default function Header() {
             <span className="inline 2xl:hidden">{trans('Tour', 'डेमो')}</span>
           </button>
 
-          {/* 1-Click Guest / Jury Demo Instant Access CTA (Institutional Cyan/Sky Aurora Glow - No Orange) */}
+          {/* 1-Click Guest Demo Workspace CTA (Institutional Cyan/Sky Aurora Glow) */}
           <Link
             to="/analytics"
             onClick={() => loginAsGuest()}
             className="group px-3 py-1 rounded-full bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-600 hover:from-cyan-500 hover:via-sky-500 hover:to-blue-500 text-white font-bold text-[11px] 2xl:text-xs shadow-[0_2px_12px_rgba(6,182,212,0.35)] hover:shadow-[0_4px_16px_rgba(6,182,212,0.5)] hover:scale-[1.02] transition-all whitespace-nowrap inline-flex items-center gap-1.5 active:scale-95 cursor-pointer"
-            title="Try Live Demo (No Login Required) - Instant Jury Access"
+            title="Try Live Demo (No Login Required)"
           >
             <Zap className="w-3 h-3 text-cyan-200 fill-current animate-pulse" />
             <span>{trans('Live Demo', 'लाइव डेमो')}</span>
@@ -271,7 +271,7 @@ export default function Header() {
       {open && (
         <div className="pointer-events-auto mt-2 mx-auto w-full max-w-[1560px] rounded-2xl border border-sky-200/90 dark:border-slate-800/90 bg-white/98 dark:bg-slate-950/98 backdrop-blur-2xl shadow-2xl animate-slide-down overflow-hidden">
           <div className="px-4 py-4 space-y-3">
-            {/* Mobile Drawer 1-Click Jury Demo Card */}
+            {/* Mobile Drawer 1-Click Guest Demo Card */}
             <Link
               to="/analytics"
               onClick={() => { setOpen(false); loginAsGuest(); }}
@@ -280,7 +280,7 @@ export default function Header() {
               <div className="flex items-center gap-2.5">
                 <Zap className="w-4 h-4 text-cyan-200 fill-current animate-pulse" />
                 <div className="text-left leading-tight">
-                  <div className="text-xs font-bold">{trans('⚡ Try Live Demo (Instant Jury Access)', '⚡ लाइव डेमो (तत्काल जूरी परीक्षण)')}</div>
+                  <div className="text-xs font-bold">{trans('Try Live Demo (Instant Access)', 'लाइव डेमो (तत्काल प्रवेश)')}</div>
                   <div className="text-[10px] text-cyan-100 font-normal">No login required · 4 Missions pre-loaded</div>
                 </div>
               </div>

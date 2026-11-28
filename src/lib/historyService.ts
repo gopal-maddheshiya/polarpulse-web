@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase'
-import { AnalysisRun, SAMPLE_JURY_RUNS } from '../data/sampleRuns'
+import { AnalysisRun, SAMPLE_MISSION_RUNS } from '../data/sampleRuns'
 
 const STORAGE_KEY = 'polaris_analysis_runs_v1'
 
@@ -28,25 +28,25 @@ export interface RunComparisonResult {
 
 /**
  * Initializes and retrieves stored runs.
- * If empty, automatically seeds with 4 high-fidelity jury demonstration runs.
+ * If empty, automatically seeds with 4 high-fidelity sample mission runs.
  */
 export function getLocalRuns(): AnalysisRun[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_JURY_RUNS))
-      return SAMPLE_JURY_RUNS
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_MISSION_RUNS))
+      return SAMPLE_MISSION_RUNS
     }
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_JURY_RUNS))
-      return SAMPLE_JURY_RUNS
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_MISSION_RUNS))
+      return SAMPLE_MISSION_RUNS
     }
     return parsed
   } catch (e) {
     console.warn('Failed to parse analysis runs from localStorage, resetting to samples:', e)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_JURY_RUNS))
-    return SAMPLE_JURY_RUNS
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_MISSION_RUNS))
+    return SAMPLE_MISSION_RUNS
   }
 }
 
@@ -63,17 +63,22 @@ function setLocalRuns(runs: AnalysisRun[]) {
 
 /**
  * Fetches all analysis runs.
- * Syncs with Supabase if configured and user session exists, otherwise uses localStorage.
+ * Immediately provides localRuns, and optionally syncs with Supabase with a strict 2.5s timeout.
  */
 export async function fetchAllRuns(): Promise<AnalysisRun[]> {
   const localRuns = getLocalRuns()
 
   if (isSupabaseConfigured() && supabase) {
     try {
-      const { data, error } = await supabase
+      const timeout = new Promise<{ data: null; error: { message: string } }>(resolve =>
+        setTimeout(() => resolve({ data: null, error: { message: 'timeout' } }), 2500)
+      )
+      const query = supabase
         .from('user_analysis_history')
         .select('*')
         .order('created_at', { ascending: false })
+
+      const { data, error } = (await Promise.race([query, timeout])) as any
 
       if (!error && data && data.length > 0) {
         // Map database records to AnalysisRun structure
@@ -128,10 +133,10 @@ export async function saveAnalysisRun(run: AnalysisRun): Promise<AnalysisRun> {
   }
   setLocalRuns(runs)
 
-  // Try saving to Supabase if configured
+  // Sync asynchronously to Supabase if configured (non-blocking for instant UI feedback)
   if (isSupabaseConfigured() && supabase) {
-    try {
-      await supabase.from('user_analysis_history').upsert({
+    Promise.resolve(
+      supabase.from('user_analysis_history').upsert({
         id: run.id,
         module_type: run.moduleId,
         title: run.title,
@@ -147,12 +152,10 @@ export async function saveAnalysisRun(run: AnalysisRun): Promise<AnalysisRun> {
         is_starred: run.isStarred || false,
         created_at: run.createdAt,
       })
-    } catch (e) {
-      console.warn('Remote Supabase upsert non-blocking failure:', e)
-    }
+    ).catch(e => console.warn('Remote Supabase upsert non-blocking failure:', e))
   }
 
-  // Trigger dispatch event so other tabs or components can update live
+  // Trigger dispatch event immediately so other components update synchronously
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('polaris:run-saved', { detail: { runId: run.id } }))
   }
@@ -172,14 +175,12 @@ export async function toggleStarRun(runId: string): Promise<boolean> {
   setLocalRuns(runs)
 
   if (isSupabaseConfigured() && supabase) {
-    try {
-      await supabase
+    Promise.resolve(
+      supabase
         .from('user_analysis_history')
         .update({ is_starred: target.isStarred })
         .eq('id', runId)
-    } catch (e) {
-      console.warn('Supabase star toggle skipped:', e)
-    }
+    ).catch(e => console.warn('Supabase star toggle skipped:', e))
   }
 
   return target.isStarred
@@ -193,14 +194,12 @@ export async function deleteAnalysisRun(runId: string): Promise<void> {
   setLocalRuns(runs)
 
   if (isSupabaseConfigured() && supabase) {
-    try {
-      await supabase
+    Promise.resolve(
+      supabase
         .from('user_analysis_history')
         .delete()
         .eq('id', runId)
-    } catch (e) {
-      console.warn('Supabase delete skipped:', e)
-    }
+    ).catch(e => console.warn('Supabase delete skipped:', e))
   }
 
   if (typeof window !== 'undefined') {
@@ -209,14 +208,14 @@ export async function deleteAnalysisRun(runId: string): Promise<void> {
 }
 
 /**
- * Resets local history back to the official 4 sample jury runs.
+ * Resets local history back to the official 4 sample mission runs.
  */
 export function resetToDemoRuns(): AnalysisRun[] {
-  setLocalRuns(SAMPLE_JURY_RUNS)
+  setLocalRuns(SAMPLE_MISSION_RUNS)
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('polaris:history-reset'))
   }
-  return SAMPLE_JURY_RUNS
+  return SAMPLE_MISSION_RUNS
 }
 
 /**

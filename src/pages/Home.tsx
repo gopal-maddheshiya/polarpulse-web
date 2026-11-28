@@ -268,38 +268,50 @@ export default function Home() {
                   </p>
                 </div>
 
-                {/* Action Buttons: 1-Click Jury Demo + Navigation Clusters (Polar Cyan/Sky Palette, Clean Mobile Flex) */}
-                <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+                {/* Action Buttons: Compact 2-Row Mobile Flow + Polar Cyan/Sky Palette */}
+                <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
                   <Link
                     to="/analytics"
                     onClick={() => loginAsGuest()}
-                    className="group w-full sm:w-auto justify-center px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-700 hover:from-cyan-500 hover:via-sky-500 hover:to-blue-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_20px_rgba(2,132,199,0.35)] hover:shadow-[0_6px_26px_rgba(2,132,199,0.5)] hover:scale-[1.01] transition-all duration-200 inline-flex items-center gap-2.5 active:scale-95"
+                    className="group px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-700 hover:from-cyan-500 hover:via-sky-500 hover:to-blue-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_18px_rgba(2,132,199,0.35)] hover:shadow-[0_6px_24px_rgba(2,132,199,0.5)] hover:scale-[1.01] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2 active:scale-95"
                   >
-                    <Zap className="w-4 h-4 text-cyan-200 fill-current animate-pulse" />
-                    <span>{trans('⚡ Try Live Demo (Instant Access)', '⚡ लाइव डेमो (तत्काल परीक्षण)')}</span>
-                    <ArrowRight className="w-4 h-4 text-cyan-200 group-hover:translate-x-1 transition-transform" />
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-200 fill-current animate-pulse" />
+                    <span className="sm:hidden">{trans('Live Demo', 'लाइव डेमो')}</span>
+                    <span className="hidden sm:inline">{trans('Try Live Demo', 'लाइव डेमो चलाएँ')}</span>
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-200 group-hover:translate-x-1 transition-transform" />
                   </Link>
 
                   <a
                     href="#polar-map"
-                    className="group w-full sm:w-auto justify-center px-5 py-3.5 rounded-xl bg-slate-950 hover:bg-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 text-white font-semibold text-xs sm:text-sm shadow-[0_4px_14px_0_rgba(15,23,42,0.18)] hover:shadow-[0_6px_20px_rgba(15,23,42,0.25)] transition-all duration-200 inline-flex items-center gap-2"
+                    className="group px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl bg-slate-950 hover:bg-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 text-white font-semibold text-xs sm:text-sm shadow-[0_4px_14px_0_rgba(15,23,42,0.18)] hover:shadow-[0_6px_20px_rgba(15,23,42,0.25)] transition-all duration-200 inline-flex items-center gap-1.5 sm:gap-2"
                   >
-                    <Globe2 className="w-4 h-4 text-cyan-400 dark:text-slate-950 group-hover:rotate-45 transition-transform duration-500" />
-                    <span>{trans('Explore 3D Polar Map', '3D ध्रुवीय मानचित्र')}</span>
+                    <Globe2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400 dark:text-slate-950 group-hover:rotate-45 transition-transform duration-500" />
+                    <span className="sm:hidden">{trans('3D Polar Map', '3D मानचित्र')}</span>
+                    <span className="hidden sm:inline">{trans('Explore 3D Polar Map', '3D ध्रुवीय मानचित्र')}</span>
                   </a>
 
                   <Link
                     to="/expeditions"
-                    className="w-full sm:w-auto justify-center px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm border border-sky-200/90 dark:border-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:border-sky-300 transition duration-200 inline-flex items-center gap-2"
+                    className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-sky-50/60 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-semibold text-xs sm:text-sm border border-sky-200/90 dark:border-slate-700 shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:border-sky-300 transition duration-200 inline-flex items-center gap-1.5 sm:gap-2"
                   >
-                    <Compass className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                    <span>{trans('Expeditions (1st–44th)', 'अभियान (1981–2025)')}</span>
+                    <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 dark:text-cyan-400" />
+                    <span className="sm:hidden">{trans('Expeditions', 'अभियान')}</span>
+                    <span className="hidden sm:inline">{trans('Expeditions (1st–44th)', 'अभियान (1981–2025)')}</span>
+                  </Link>
+
+                  <Link
+                    to="/datasets"
+                    className="px-3.5 py-2.5 sm:px-5 sm:py-3.5 rounded-xl bg-cyan-100/70 dark:bg-cyan-950/60 hover:bg-cyan-200/60 dark:hover:bg-cyan-900/60 text-cyan-950 dark:text-cyan-200 font-semibold text-xs sm:text-sm border border-cyan-300/80 dark:border-cyan-800 transition duration-200 inline-flex items-center gap-1.5 sm:gap-2"
+                  >
+                    <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-800 dark:text-cyan-300" />
+                    <span className="sm:hidden">{trans('Open Data', 'ओपन डेटा')}</span>
+                    <span className="hidden sm:inline">{trans('Open Data Portal', 'ओपन डेटासेट')}</span>
                   </Link>
                 </div>
 
                 <div className="text-[11px] font-mono text-cyan-800 dark:text-cyan-300 flex items-center gap-2 pt-0.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                  <span>{trans('Jury Demo: 4 Pre-Populated Mission Audits Loaded · Test in 5 Seconds', 'जूरी डेमो: 4 वैज्ञानिक मिशन प्री-लोडेड · बिना लॉगिन 5 सेकंड में परीक्षण करें')}</span>
+                  <span>{trans('Live Workspace: 4 Sample Polar Mission Audits Loaded · Instant Access', 'लाइव डेमो: 4 वैज्ञानिक मिशन प्री-लोडेड · बिना लॉगिन तुरंत उपयोग करें')}</span>
                 </div>
 
                 {/* Micro Stat Badges */}

@@ -31,6 +31,9 @@ export default {
         cyan: {
           accent: '#5eead4',
         },
+        slate: {
+          850: '#162032',
+        },
       },
       backgroundImage: {
         'grid-faint': "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)",

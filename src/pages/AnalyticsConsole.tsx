@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react'
 import {
   Activity, Ship, ShieldCheck, Sparkles, History, Layers,
   Compass, Bookmark, Star, Trash2, Printer, FileText, Download,
-  UserCheck, RotateCcw, Share2, PlusCircle, CheckCircle2, ChevronRight
+  RotateCcw, LogOut, Zap, UserCheck
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../context/LanguageContext'
 import { AnalysisRun } from '../data/sampleRuns'
 import {
-  fetchAllRuns, deleteAnalysisRun, toggleStarRun, resetToDemoRuns
+  fetchAllRuns, getLocalRuns, deleteAnalysisRun, toggleStarRun, resetToDemoRuns
 } from '../lib/historyService'
 import { exportRunToJSON, exportRunToMarkdown, exportRunToPrintablePDF } from '../lib/exportUtils'
 import TelemetryAuditor from '../components/analytics/TelemetryAuditor'
@@ -22,21 +22,32 @@ import { cn } from '../lib/utils'
 type ActiveModule = 'telemetry' | 'logistics' | 'compliance' | 'synthesis' | 'history'
 
 export default function AnalyticsConsole() {
-  const { user, isGuest, loginAsGuest, switchPersona } = useAuth()
-  const { isHindi } = useLanguage()
+  const { user, isAuthenticated, loginAsGuest, loginAsResearcher, logout, switchPersona } = useAuth()
+  const { trans } = useLanguage()
 
   const [activeModule, setActiveModule] = useState<ActiveModule>('telemetry')
-  const [runs, setRuns] = useState<AnalysisRun[]>([])
-  const [loadingRuns, setLoadingRuns] = useState(true)
+  const [runs, setRuns] = useState<AnalysisRun[]>(() => getLocalRuns())
+  const [loadingRuns, setLoadingRuns] = useState(false)
   const [historyFilter, setHistoryFilter] = useState<'all' | 'starred'>('all')
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [statusNotice, setStatusNotice] = useState<string | null>(null)
+
+  // Optional custom researcher login form when signed out
+  const [researcherName, setResearcherName] = useState('')
+  const [researcherEmail, setResearcherEmail] = useState('')
 
   // Run Comparison state
   const [comparisonTarget, setComparisonTarget] = useState<AnalysisRun | null>(null)
   const [showComparisonModal, setShowComparisonModal] = useState(false)
 
-  // Load runs on mount and listen to storage events
+  const notify = (msg: string) => {
+    setStatusNotice(msg)
+    setTimeout(() => setStatusNotice(null), 3000)
+  }
+
+  // Hydrate immediately from localStorage, then sync optionally with cloud
   const loadRuns = async () => {
-    setLoadingRuns(true)
+    setRuns(getLocalRuns())
     const list = await fetchAllRuns()
     setRuns(list)
     setLoadingRuns(false)
@@ -65,18 +76,17 @@ export default function AnalyticsConsole() {
     loadRuns()
   }
 
-  const handleDeleteRun = async (runId: string) => {
-    if (confirm('Are you sure you want to delete this analysis run from your history?')) {
-      await deleteAnalysisRun(runId)
-      loadRuns()
-    }
+  const handleConfirmDeleteRun = async (runId: string) => {
+    await deleteAnalysisRun(runId)
+    setConfirmDeleteId(null)
+    notify('Analysis run removed from history.')
+    loadRuns()
   }
 
   const handleResetDemoData = () => {
-    if (confirm('Reset history to the official 4 SIH 2026 sample jury runs?')) {
-      resetToDemoRuns()
-      loadRuns()
-    }
+    resetToDemoRuns()
+    loadRuns()
+    notify('Restored 4 baseline sample mission runs.')
   }
 
   const openComparisonWithRun = (run: AnalysisRun) => {
@@ -84,7 +94,94 @@ export default function AnalyticsConsole() {
     setShowComparisonModal(true)
   }
 
+  const getCurrentPersonaKey = (): 'scientist' | 'logistics' | 'treaty' | 'student' => {
+    const role = user?.role || ''
+    if (role.includes('Fleet') || role.includes('Icebreaker')) return 'logistics'
+    if (role.includes('Legal') || role.includes('Treaty')) return 'treaty'
+    if (role.includes('Fellow') || role.includes('Communicator')) return 'student'
+    return 'scientist'
+  }
+
   const filteredRuns = runs.filter(r => (historyFilter === 'starred' ? r.isStarred : true))
+
+  // Zero-Friction Guest / Researcher Auth Gate if user explicitly logs out
+  if (!isAuthenticated || !user) {
+    return (
+      <div className="min-h-screen pt-24 pb-16 px-4 flex items-center justify-center">
+        <SEO
+          title="Sign In | POLARIS Intelligence & Operations Console"
+          description="Access POLARIS multi-module polar telemetry, fleet logistics, treaty compliance, and scientific synthesis workspace."
+          canonical="https://polaris-sih2026.vercel.app/analytics"
+        />
+        <div className="max-w-md w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-sky-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <div className="text-center space-y-2">
+            <div className="w-12 h-12 rounded-2xl bg-cyan-600/10 text-cyan-600 dark:text-cyan-400 grid place-items-center mx-auto">
+              <Compass className="w-6 h-6" />
+            </div>
+            <h1 className="text-xl font-extrabold text-slate-950 dark:text-white">
+              {trans('POLARIS Research Workspace', 'POLARIS शोध कार्यक्षेत्र')}
+            </h1>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              {trans(
+                'Enter instantly with pre-loaded polar mission data or sign in with your investigator profile.',
+                'प्री-लोडेड ध्रुवीय डेटा के साथ तुरंत प्रवेश करें या शोधकर्ता के रूप में साइन इन करें।'
+              )}
+            </p>
+          </div>
+
+          <button
+            onClick={() => loginAsGuest()}
+            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 via-sky-600 to-blue-700 hover:from-cyan-500 hover:to-blue-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+          >
+            <Zap className="w-4 h-4 text-cyan-200 fill-current" />
+            <span>{trans('1-Click Guest Login (No Password Required)', '1-क्लिक गेस्ट लॉगिन (बिना पासवर्ड)')}</span>
+          </button>
+
+          <div className="relative flex py-1 items-center">
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+            <span className="shrink mx-3 text-[10px] font-mono uppercase text-slate-400">
+              Or Researcher Profile
+            </span>
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
+          </div>
+
+          <form
+            onSubmit={e => {
+              e.preventDefault()
+              if (researcherName.trim() && researcherEmail.trim()) {
+                loginAsResearcher(researcherName, researcherEmail)
+              }
+            }}
+            className="space-y-3"
+          >
+            <input
+              type="text"
+              required
+              value={researcherName}
+              onChange={e => setResearcherName(e.target.value)}
+              placeholder="Investigator Name (e.g. Dr. Aditi Rao)"
+              className="w-full rounded-xl border border-sky-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white"
+            />
+            <input
+              type="email"
+              required
+              value={researcherEmail}
+              onChange={e => setResearcherEmail(e.target.value)}
+              placeholder="Institutional Email (e.g. aditi@ncpor.gov.in)"
+              className="w-full rounded-xl border border-sky-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-850 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white"
+            />
+            <button
+              type="submit"
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+            >
+              <UserCheck className="w-4 h-4 text-cyan-400" />
+              <span>Continue as Researcher</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen pt-20 sm:pt-24 pb-16 px-3 sm:px-6 lg:px-8 max-w-[1560px] mx-auto w-full space-y-6">
@@ -94,8 +191,14 @@ export default function AnalyticsConsole() {
         canonical="https://polaris-sih2026.vercel.app/analytics"
       />
 
-      {/* Top Banner / Jury Onboarding Header */}
-      <div className="bg-gradient-to-r from-sky-900 via-slate-900 to-[#07131e] text-white p-6 sm:p-8 rounded-3xl border border-sky-500/30 shadow-xl relative overflow-hidden">
+      {statusNotice && (
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-950 text-cyan-300 border border-cyan-500/40 shadow-xl text-xs font-semibold animate-fade-in">
+          {statusNotice}
+        </div>
+      )}
+
+      {/* Top Banner / Workspace Header */}
+      <div className="bg-gradient-to-r from-sky-900 via-slate-900 to-[#07131e] text-white p-5 sm:p-8 rounded-3xl border border-sky-500/30 shadow-xl relative overflow-hidden">
         {/* Ambient Aurora glow */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -104,10 +207,10 @@ export default function AnalyticsConsole() {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-                SaaS Intelligence Suite · SIH Problem ID: 26063
+                Polar Intelligence Suite · MoES / NCPOR
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                ⚡ 1-Click Jury Demo Active
+                {user.isGuest ? 'Guest Demo Session Active' : 'Verified Researcher Session'}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
@@ -119,64 +222,64 @@ export default function AnalyticsConsole() {
           </div>
 
           {/* Active User / Persona Switcher Card */}
-          <div className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-md p-4 rounded-2xl border border-sky-400/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 self-start lg:self-auto min-w-[280px]">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 grid place-items-center text-white font-bold text-base shadow-sm">
-                {user?.name ? user.name[0] : 'J'}
-              </div>
-              <div className="leading-tight">
-                <div className="font-bold text-sm text-white flex items-center gap-1.5">
-                  <span>{user?.name || 'Dr. Rajesh Sharma'}</span>
-                  <span className="text-[10px] bg-cyan-500/30 text-cyan-200 px-1.5 py-0.2 rounded font-mono">
-                    GUEST
-                  </span>
+          <div className="bg-white/10 dark:bg-slate-950/40 backdrop-blur-md p-4 rounded-2xl border border-sky-400/20 flex flex-col gap-3 self-start lg:self-auto min-w-[290px]">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-sky-600 grid place-items-center text-white font-bold text-base shadow-sm">
+                  {user.name[0]}
                 </div>
-                <div className="text-[11px] text-sky-300 font-medium">
-                  {user?.role || 'Lead Cryosphere Investigator'}
+                <div className="leading-tight">
+                  <div className="font-bold text-sm text-white flex items-center gap-1.5">
+                    <span>{user.name}</span>
+                    <span className="text-[10px] bg-cyan-500/30 text-cyan-200 px-1.5 py-0.5 rounded font-mono uppercase">
+                      {user.isGuest ? 'GUEST' : 'PRO'}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-sky-300 font-medium line-clamp-1">
+                    {user.role}
+                  </div>
                 </div>
               </div>
+              <button
+                onClick={logout}
+                title="Switch Account / Sign Out"
+                className="p-1.5 rounded-lg bg-slate-900/60 hover:bg-slate-800 text-sky-300 hover:text-white border border-sky-400/20 transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             </div>
 
             {/* Persona Switcher Quick Dropdown */}
-            <div className="flex items-center gap-2">
-              <select
-                value={
-                  user?.role?.includes('Atmospheric')
-                    ? 'scientist'
-                    : user?.role?.includes('Fleet')
-                    ? 'logistics'
-                    : user?.role?.includes('Legal')
-                    ? 'treaty'
-                    : 'scientist'
-                }
-                onChange={e => switchPersona(e.target.value as any)}
-                className="text-xs bg-slate-900/90 text-sky-200 border border-sky-400/30 rounded-xl px-2.5 py-1.5 font-medium"
-              >
-                <option value="scientist">Dr. Sharma (Atmospheric Lead)</option>
-                <option value="logistics">Cdr. Rawat (Icebreaker Logistics)</option>
-                <option value="treaty">Amb. Narayanan (Treaty Legal)</option>
-                <option value="student">Aarav (Outreach Fellow)</option>
-              </select>
-            </div>
+            <select
+              value={getCurrentPersonaKey()}
+              onChange={e => switchPersona(e.target.value as any)}
+              aria-label="Switch Investigator Role"
+              className="w-full text-xs bg-slate-900/90 text-sky-200 border border-sky-400/30 rounded-xl px-2.5 py-1.5 font-medium"
+            >
+              <option value="scientist">Dr. Sharma (Atmospheric Lead)</option>
+              <option value="logistics">Cdr. Rawat (Icebreaker Logistics)</option>
+              <option value="treaty">Amb. Narayanan (Treaty Legal)</option>
+              <option value="student">Aarav Mehta (Outreach Fellow)</option>
+            </select>
           </div>
         </div>
 
         {/* Console Quick Metrics Ribbon */}
         <div className="mt-6 pt-4 border-t border-sky-400/20 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
           <div className="flex items-center gap-2 text-sky-300">
-            <Compass className="w-4 h-4 text-cyan-400" />
+            <Compass className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>4 Sovereign Outposts Linked</span>
           </div>
           <div className="flex items-center gap-2 text-sky-300">
-            <Activity className="w-4 h-4 text-emerald-400" />
+            <Activity className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>Downlink: Sub-Second Latency</span>
           </div>
           <div className="flex items-center gap-2 text-sky-300">
-            <ShieldCheck className="w-4 h-4 text-indigo-400" />
+            <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0" />
             <span>Madrid Protocol Annex I–VI</span>
           </div>
           <div className="flex items-center gap-2 text-sky-300">
-            <History className="w-4 h-4 text-teal-400" />
+            <History className="w-4 h-4 text-teal-400 shrink-0" />
             <span>{runs.length} Saved Audit Runs</span>
           </div>
         </div>
@@ -188,7 +291,7 @@ export default function AnalyticsConsole() {
           <button
             onClick={() => setActiveModule('telemetry')}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all',
               activeModule === 'telemetry'
                 ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/20'
                 : 'bg-white/80 dark:bg-slate-900/80 hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-sky-200/60 dark:border-slate-800'
@@ -201,7 +304,7 @@ export default function AnalyticsConsole() {
           <button
             onClick={() => setActiveModule('logistics')}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all',
               activeModule === 'logistics'
                 ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/20'
                 : 'bg-white/80 dark:bg-slate-900/80 hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-sky-200/60 dark:border-slate-800'
@@ -214,7 +317,7 @@ export default function AnalyticsConsole() {
           <button
             onClick={() => setActiveModule('compliance')}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all',
               activeModule === 'compliance'
                 ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/20'
                 : 'bg-white/80 dark:bg-slate-900/80 hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-sky-200/60 dark:border-slate-800'
@@ -227,7 +330,7 @@ export default function AnalyticsConsole() {
           <button
             onClick={() => setActiveModule('synthesis')}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all',
               activeModule === 'synthesis'
                 ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/20'
                 : 'bg-white/80 dark:bg-slate-900/80 hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-sky-200/60 dark:border-slate-800'
@@ -240,7 +343,7 @@ export default function AnalyticsConsole() {
           <button
             onClick={() => setActiveModule('history')}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all',
+              'flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all',
               activeModule === 'history'
                 ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/20'
                 : 'bg-white/80 dark:bg-slate-900/80 hover:bg-sky-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-sky-200/60 dark:border-slate-800'
@@ -268,7 +371,7 @@ export default function AnalyticsConsole() {
 
           <button
             onClick={handleResetDemoData}
-            title="Reset history to original 4 SIH 2026 sample runs"
+            title="Restore default 4 sample mission runs"
             className="p-2 rounded-xl bg-white dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white border border-sky-200 dark:border-slate-700 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
@@ -281,28 +384,40 @@ export default function AnalyticsConsole() {
         {activeModule === 'telemetry' && (
           <TelemetryAuditor
             onCompareRequest={openComparisonWithRun}
-            onRunSaved={() => loadRuns()}
+            onRunSaved={() => {
+              loadRuns()
+              notify('Telemetry audit run saved to history.')
+            }}
           />
         )}
 
         {activeModule === 'logistics' && (
           <LogisticsPlanner
             onCompareRequest={openComparisonWithRun}
-            onRunSaved={() => loadRuns()}
+            onRunSaved={() => {
+              loadRuns()
+              notify('Fleet logistics assessment saved to history.')
+            }}
           />
         )}
 
         {activeModule === 'compliance' && (
           <ComplianceInspector
             onCompareRequest={openComparisonWithRun}
-            onRunSaved={() => loadRuns()}
+            onRunSaved={() => {
+              loadRuns()
+              notify('Treaty compliance scorecard saved to history.')
+            }}
           />
         )}
 
         {activeModule === 'synthesis' && (
           <SynthesisCommunicator
             onCompareRequest={openComparisonWithRun}
-            onRunSaved={() => loadRuns()}
+            onRunSaved={() => {
+              loadRuns()
+              notify('Synthesis brief saved to history.')
+            }}
           />
         )}
 
@@ -341,12 +456,15 @@ export default function AnalyticsConsole() {
               </div>
 
               <div className="text-xs text-slate-500 dark:text-slate-400">
-                Persistent in local browser database and synchronized with Supabase PostgreSQL.
+                Persistent in local storage with Supabase PostgreSQL cloud synchronization.
               </div>
             </div>
 
-            {/* Runs List */}
-            {filteredRuns.length === 0 ? (
+            {loadingRuns ? (
+              <div className="py-12 text-center text-xs font-mono text-slate-500">
+                Loading archived mission runs...
+              </div>
+            ) : filteredRuns.length === 0 ? (
               <div className="text-center py-16 bg-white/60 dark:bg-slate-900/60 rounded-3xl border border-sky-200/60 dark:border-slate-800 space-y-3">
                 <Bookmark className="w-8 h-8 text-slate-400 mx-auto" />
                 <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
@@ -356,7 +474,7 @@ export default function AnalyticsConsole() {
                   onClick={handleResetDemoData}
                   className="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white"
                 >
-                  Restore 4 Sample Jury Runs
+                  Restore 4 Sample Mission Runs
                 </button>
               </div>
             ) : (
@@ -398,7 +516,7 @@ export default function AnalyticsConsole() {
                         {r.executiveSummary}
                       </p>
 
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono flex items-center gap-3 pt-1">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono flex flex-wrap items-center gap-3 pt-1">
                         <span>Outpost: <strong>{r.stationOrRegion}</strong></span>
                         <span>Directives: <strong>{r.recommendations.length} Actions</strong></span>
                       </div>
@@ -445,13 +563,31 @@ export default function AnalyticsConsole() {
                         >
                           <Download className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                         </button>
-                        <button
-                          onClick={() => handleDeleteRun(r.id)}
-                          title="Delete run"
-                          className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-600 text-slate-400 border border-slate-200 dark:border-slate-700 transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+
+                        {confirmDeleteId === r.id ? (
+                          <div className="flex items-center gap-1 bg-rose-50 dark:bg-rose-950/60 px-2 py-1 rounded-xl border border-rose-300 dark:border-rose-800">
+                            <button
+                              onClick={() => handleConfirmDeleteRun(r.id)}
+                              className="text-[11px] font-bold text-rose-600 dark:text-rose-400 px-1.5"
+                            >
+                              Delete
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="text-[11px] text-slate-500 px-1"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteId(r.id)}
+                            title="Delete run"
+                            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-600 text-slate-400 border border-slate-200 dark:border-slate-700 transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
